@@ -1,0 +1,73 @@
+/* Surcouche UX : s'ajoute à style.css sans le modifier */
+:root { --accent: var(--bleu); }
+
+/* 1. Retour au clic */
+.btn, .tiles a, .dlg-list a, .fab, .expand, .search button, .burger, .sub-toggle { transition: transform .12s, background-color .25s, color .25s; }
+.btn:active, .tiles a:active, .dlg-list a:active, .expand:active, .search button:active, .burger:active, .sub-toggle:active { transform: scale(.96); }
+
+/* 2. Carte qui s'agrandit sur place */
+.expand { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.expand::after { content: ""; width: .55em; height: .55em; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); transition: transform .25s; }
+.card.open .expand::after { transform: rotate(-135deg); }
+.expand-body ul { margin: .5rem 0; padding-left: 1.25rem; list-style: disc; }
+.expand-body > div { overflow: hidden; }
+.js .expand-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s; }
+.js .card.open .expand-body { grid-template-rows: 1fr; }
+
+/* 3. Icônes : fondu avec léger flou */
+.tiles a { gap: .75rem; }
+.tiles .ico svg { display: block; width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tiles .ico { transition: opacity .35s, filter .35s; }
+.js .tiles:not(.in) .ico { opacity: 0; filter: blur(6px); }
+
+/* 5. Bandeau révélé par un masque */
+.banner { animation: reveal .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes reveal { from { clip-path: inset(0 50% 0 50%); } }
+
+/* 6. Fenêtre avec fond flouté */
+.dlg { width: min(440px, calc(100% - 2rem)); padding: 0; border: 0; border-radius: 1rem; }
+.dlg::backdrop { background: rgba(20, 30, 35, .35); backdrop-filter: blur(8px); }
+.dlg[open] { animation: pop .2s; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px); } }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.25rem .5rem; }
+.dlg-head h2 { margin: 0; font-size: 1.25rem; }
+.dlg-close { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.dlg-list { display: grid; gap: .5rem; padding: .25rem 1.25rem 0; }
+.dlg-list a { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 1rem; background: #f2f5f6; border-radius: .75rem; font-weight: 600; text-decoration: none; }
+.dlg-list a::after { content: "\2192"; }
+.dlg-list a:hover { background: var(--accent); color: #fff; }
+.dlg .link-out { display: block; padding: 0 1.25rem 1.25rem; }
+html:has(dialog[open]) { overflow: hidden; }
+
+/* 7. Gros et proche : action principale + bouton flottant mobile */
+.tiles .primary { grid-column: 1 / -1; }
+.tiles .primary a { background: var(--accent); color: #fff; }
+.tiles .primary a:hover { background: #0958a6; }
+.fab { position: fixed; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40; min-height: 56px; padding: 0 1.5rem; background: var(--accent); color: #fff; border: 0; border-radius: 999px; font: inherit; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, .28); opacity: 0; pointer-events: none; cursor: pointer; transition: opacity .25s; }
+.fab.show { opacity: 1; pointer-events: auto; }
+
+/* Recherche instantanée */
+.search-item { position: relative; }
+.search-results { background: #fff; color: var(--texte); border-radius: .5rem; box-shadow: 0 12px 30px rgba(0, 0, 0, .2); }
+.search-results[hidden] { display: none; }
+.search-results a, .search-results p { display: block; min-height: 44px; margin: 0; padding: .85rem 1rem; color: inherit; font-weight: 600; }
+
+/* Mise en page : 2 colonnes égales dès 720 px */
+.tiles li { display: flex; }
+.tiles li > a { flex: 1; }
+.cards:has(.expandable) { align-items: start; }
+@media (min-width: 720px) {
+  .tiles, .cards-scroll { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards-scroll { grid-auto-rows: 1fr; }
+  .fab { display: none; }
+}
+@media (min-width: 62em) { .search-results { position: absolute; top: 100%; right: 0; z-index: 60; width: 20rem; } }
+
+/* 4. Liste d'actualités à faire glisser sur mobile, avec rebond */
+@media (max-width: 719px) {
+  .cards-scroll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .75rem; }
+  .cards-scroll > li { flex: 0 0 82%; scroll-snap-align: start; transform: translateX(var(--pull, 0)); }
+  .cards-scroll.release > li { transition: transform .38s cubic-bezier(.2, 1.5, .4, 1); }
+}
+
+@media (prefers-reduced-motion: reduce) { .banner, .dlg[open] { animation: none; } .expand-body, .tiles .ico, .cards-scroll > li { transition: none !important; } }
